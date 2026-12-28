@@ -116,7 +116,7 @@ function simulate(){
   moveClock=0;
   items.forEach(it=>{
    const here=tile(it.x,it.y);
-   if(here&&here.type==='cleaner'&&!it.done){it.done=true;clean++;say('Очиститель переработал мусор! +1 материал.');}
+   if(here&&here.type==='cleaner'&&!it.done){it.done=true;say('Очиститель переработал мусор! Вези его дальше к складу.');}
    let next=null;
    if(it.x===source.x&&it.y===source.y){next={x:1,y:source.y};}
    else if(here&&here.type==='belt'){next=nextCell(it.x,it.y,here.dir);}
