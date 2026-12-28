@@ -36,6 +36,7 @@ button.secondary{background:#405b53;color:#fff}.auto-on{background:#347a58!impor
 <button class="tool" data-tool="crusher">🪨<small>Дробитель · 25</small></button>
 <button class="tool" data-tool="sorter">🔀<small>Сортировщик · 35</small></button>
 <button class="tool" data-tool="smelter">🔥<small>Плавильня · 50</small></button>
+<button class="tool" data-tool="press">🗜️<small>Пресс · 30</small></button>
 <button class="tool" data-tool="rotate">🔄<small>Поворот</small></button>
 <button class="tool" data-tool="delete">🔨<small>Убрать</small></button>
 </div></section>
@@ -49,6 +50,7 @@ const $=id=>document.getElementById(id);
 let money=50,raw=0,clean=0,cleanValue=0,autoSell=false,tool='belt',tick=0,items=[],tiles=Array.from({length:N*N},()=>null);
 const source={x:0,y:4},exit={x:9,y:4};
 const trashTypes=[{id:'plastic',icon:'🧴',name:'Пластик'},{id:'metal',icon:'🥫',name:'Металл'},{id:'paper',icon:'📄',name:'Бумага'}];
+const recipes={metal:['crusher','smelter'],plastic:['smelter'],paper:['crusher','press']};
 let last=Date.now(),spawnClock=0,moveClock=0;
 function say(t){$('message').textContent=t}
 function update(){ $('money').textContent=money;$('raw').textContent=raw;$('clean').textContent=clean;$('autoSell').textContent='🤖 Автопродажа: '+(autoSell?'ВКЛ':'ВЫКЛ');$('autoSell').classList.toggle('auto-on',autoSell); }
@@ -78,8 +80,8 @@ function draw(){
     if(t.dir===2){ctx.moveTo(cx-13,cy);ctx.lineTo(cx+7,cy-11);ctx.lineTo(cx+7,cy+11)}
     if(t.dir===3){ctx.moveTo(cx,cy-13);ctx.lineTo(cx-11,cy+7);ctx.lineTo(cx+11,cy+7)}
     ctx.closePath();ctx.fill();
-   }else if(t.type==='cleaner'||t.type==='crusher'||t.type==='sorter'||t.type==='smelter'){
-    const machine={cleaner:['#526c70','#e2b94c','⚙'],crusher:['#705a43','#e6b56c','🪨'],sorter:['#405f70','#8ed8e8','🔀'],smelter:['#713f32','#ff9a54','🔥']}[t.type];
+   }else if(t.type==='cleaner'||t.type==='crusher'||t.type==='sorter'||t.type==='smelter'||t.type==='press'){
+    const machine={cleaner:['#526c70','#e2b94c','⚙'],crusher:['#705a43','#e6b56c','🪨'],sorter:['#405f70','#8ed8e8','🔀'],smelter:['#713f32','#ff9a54','🔥'],press:['#526348','#b8e08a','🗜️']}[t.type];
     ctx.fillStyle=machine[0];ctx.fillRect(px+4,py+4,52,52);ctx.fillStyle='#b8c5bd';ctx.fillRect(px+10,py+10,40,40);
     ctx.fillStyle='#283638';ctx.fillRect(px+17,py+17,26,26);ctx.font='bold 19px system-ui';ctx.textAlign='center';ctx.fillText(machine[2],px+30,py+38);
     const working=items.find(it=>it.x===x&&it.y===y&&it.processing);
@@ -105,9 +107,9 @@ canvas.addEventListener('pointerdown',e=>{
   else if(t){say('Клетка занята механизмом.');}
   else if(money<2){say('Нужно 2 монеты для конвейера.');}
   else{money-=2;put(x,y,{type:'belt',dir:0});say('Конвейер установлен! Нажми на него ещё раз, чтобы изменить направление.');}
- }else if(['cleaner','crusher','sorter','smelter'].includes(tool)){
-  const costs={cleaner:20,crusher:25,sorter:35,smelter:50};
-  const names={cleaner:'Очиститель',crusher:'Дробитель',sorter:'Сортировщик',smelter:'Плавильня'};
+ }else if(['cleaner','crusher','sorter','smelter','press'].includes(tool)){
+  const costs={cleaner:20,crusher:25,sorter:35,smelter:50,press:30};
+  const names={cleaner:'Очиститель',crusher:'Дробитель',sorter:'Сортировщик',smelter:'Плавильня',press:'Пресс'};
   if(t){say('Клетка уже занята.');}
   else if(money<costs[tool]){say(names[tool]+' стоит '+costs[tool]+' монет. Продай материалы.');}
   else{money-=costs[tool];put(x,y,{type:tool});say(names[tool]+' установлен! Проведи конвейер через него.');}
@@ -131,18 +133,23 @@ function simulate(){
  items.forEach(it=>{
   if(it.anim<1)it.anim=Math.min(1,it.anim+dt/620);
  });
- // Каждый механизм имеет собственную очередь и собственный таймер.
- // Поэтому разные механизмы могут работать одновременно.
+ // У каждого материала своя обязательная технологическая цепочка.
+ // Сортировщик только направляет мусор и не считается этапом переработки.
  for(let my=0;my<N;my++)for(let mx=0;mx<N;mx++){
   const machine=tile(mx,my)?.type;
-  if(!['cleaner','crusher','sorter','smelter'].includes(machine))continue;
+  if(!['cleaner','crusher','smelter','press'].includes(machine))continue;
   let working=items.find(it=>it.processing&&it.machineX===mx&&it.machineY===my);
   if(!working){
-   working=items.find(it=>it.x===mx&&it.y===my&&!it.processing&&!(it.processedMachines||[]).includes(machine));
+   working=items.find(it=>{
+    if(it.x!==mx||it.y!==my||it.processing)return false;
+    const recipe=recipes[it.kind]||[];
+    const expected=recipe[it.recipeProgress||0];
+    return machine==='cleaner'?!it.cleaned:expected===machine;
+   });
    if(working){
     working.processing=true;working.processingType=machine;
     working.machineX=mx;working.machineY=my;working.processMs=0;
-    say(({cleaner:'Очиститель',crusher:'Дробитель',sorter:'Сортировщик',smelter:'Плавильня'})[machine]+' начал работу!');
+    say(({cleaner:'Очиститель',crusher:'Дробитель',smelter:'Плавильня',press:'Пресс'})[machine]+' начал работу над '+({plastic:'пластиком',metal:'металлом',paper:'бумагой'}[working.kind])+'!');
    }
   }
   if(working){
@@ -150,14 +157,16 @@ function simulate(){
    working.processMs=(working.processMs||0)+dt;
    if(working.processMs>=duration){
     working.processedMachines=working.processedMachines||[];
-    working.processedMachines.push(machine);
-    if(machine==='cleaner')working.done=true;
-    if(machine==='crusher')working.crushed=true;
-    if(machine==='sorter')working.sorted=true;
-    if(machine==='smelter'){working.done=true;working.product='material';}
+    if(machine==='cleaner')working.cleaned=true;
+    else{
+     working.processedMachines.push(machine);
+     working.recipeProgress=(working.recipeProgress||0)+1;
+     const recipe=recipes[working.kind]||[];
+     working.done=working.recipeProgress>=recipe.length;
+    }
     working.processing=false;working.processed=true;
     working.machineX=null;working.machineY=null;
-    say(machine==='smelter'?'Плавильня готова! Материал отправляется на склад.':'Готово! '+({cleaner:'Очиститель',crusher:'Дробитель',sorter:'Сортировщик'})[machine]+' завершил обработку.');
+    say(machine==='smelter'?'🔥 Плавление завершено!':machine==='press'?'🗜️ Прессование завершено!':'🪨 Дробление завершено!');
    }
   }
  }
@@ -165,12 +174,13 @@ function simulate(){
   moveClock=0;
   items.forEach(it=>{
    const here=tile(it.x,it.y);
-   if(here&&['cleaner','crusher','sorter','smelter'].includes(here.type)&&!(it.processedMachines||[]).includes(here.type)){return;}
+   if(it.processing)return;
+   if(here&&['cleaner','crusher','smelter','press'].includes(here.type)&&((here.type==='cleaner'&&!it.cleaned)||((recipes[it.kind]||[])[it.recipeProgress||0]===here.type)))return;
    let next=null;
    if(it.x===source.x&&it.y===source.y){next={x:1,y:source.y};}
    else if(here&&here.type==='belt'){next=nextCell(it.x,it.y,here.dir);}
    else if(here&&here.type==='sorter'){const routes=here.routes||{plastic:0,metal:1,paper:2};next=nextCell(it.x,it.y,routes[it.kind]??0);}
-   else if(here&&['cleaner','crusher','smelter'].includes(here.type)){next={x:it.x+1,y:it.y};}
+   else if(here&&['cleaner','crusher','smelter','press'].includes(here.type)){next={x:it.x+1,y:it.y};}
    if(next&&inside(next.x,next.y)&&(tile(next.x,next.y)|| (next.x===exit.x&&next.y===exit.y))){it.fromX=it.x;it.fromY=it.y;it.x=next.x;it.y=next.y;it.anim=0;}
    if(it.x===exit.x&&it.y===exit.y){if(it.done){const steps=(it.processedMachines||[]).length;const price=5+Math.max(0,steps-1)*3;if(autoSell){money+=price;say('🤖 Автопродажа: материал продан за '+price+' монет ('+steps+' этапа обработки)!');}else{clean++;cleanValue+=price;say('Готовый материал на складе: цена '+price+' монет ('+steps+' этапа обработки).');}}else raw++;it.remove=true;}
   });
