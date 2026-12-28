@@ -142,20 +142,14 @@ function simulate(){
    working.processMs=(working.processMs||0)+dt;
    if(working.processMs>=duration){
     working.processedMachines=working.processedMachines||[];
-    if(machine==='smelter'&&!(working.crushed&&working.sorted)){
-     working.processMs=0;working.processing=false;
-     working.machineX=null;working.machineY=null;
-     say('Плавильне нужны дробитель и сортировщик перед ней!');
-    }else{
-     working.processedMachines.push(machine);
-     if(machine==='cleaner')working.done=true;
-     if(machine==='crusher')working.crushed=true;
-     if(machine==='sorter')working.sorted=true;
-     if(machine==='smelter')working.done=true;
-     working.processing=false;working.processed=true;
-     working.machineX=null;working.machineY=null;
-     say('Готово! '+({cleaner:'Очиститель',crusher:'Дробитель',sorter:'Сортировщик',smelter:'Плавильня'})[machine]+' завершил обработку.');
-    }
+    working.processedMachines.push(machine);
+    if(machine==='cleaner')working.done=true;
+    if(machine==='crusher')working.crushed=true;
+    if(machine==='sorter')working.sorted=true;
+    if(machine==='smelter'){working.done=true;working.product='material';}
+    working.processing=false;working.processed=true;
+    working.machineX=null;working.machineY=null;
+    say(machine==='smelter'?'Плавильня готова! Материал отправляется на склад.':'Готово! '+({cleaner:'Очиститель',crusher:'Дробитель',sorter:'Сортировщик'})[machine]+' завершил обработку.');
    }
   }
  }
