@@ -115,10 +115,13 @@ function simulate(){
  if(moveClock>620){
   moveClock=0;
   items.forEach(it=>{
-   const t=tile(it.x,it.y);
-   if(t&&t.type==='cleaner'&&!it.done){it.done=true;clean++;say('Очиститель переработал мусор! +1 материал.');}
-   const belt=tile(it.x,it.y);
-   if(belt&&belt.type==='belt'){const n=nextCell(it.x,it.y,belt.dir);if(inside(n.x,n.y)&&(tile(n.x,n.y)|| (n.x===exit.x&&n.y===exit.y))){it.x=n.x;it.y=n.y;}}
+   const here=tile(it.x,it.y);
+   if(here&&here.type==='cleaner'&&!it.done){it.done=true;clean++;say('Очиститель переработал мусор! +1 материал.');}
+   let next=null;
+   if(it.x===source.x&&it.y===source.y){next={x:1,y:source.y};}
+   else if(here&&here.type==='belt'){next=nextCell(it.x,it.y,here.dir);}
+   else if(here&&here.type==='cleaner'){next={x:it.x+1,y:it.y};}
+   if(next&&inside(next.x,next.y)&&(tile(next.x,next.y)|| (next.x===exit.x&&next.y===exit.y))){it.x=next.x;it.y=next.y;}
    if(it.x===exit.x&&it.y===exit.y){if(it.done)clean++;else raw++;it.remove=true;}
   });
   items=items.filter(it=>!it.remove);update();save();
