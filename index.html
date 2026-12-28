@@ -116,11 +116,20 @@ function simulate(){
  if(spawnClock>2600){spawnClock=0;spawn();}
  items.forEach(it=>{
   if(it.anim<1)it.anim=Math.min(1,it.anim+dt/620);
-  if(tile(it.x,it.y)?.type==='cleaner'&&!it.done){
-   it.cleaning=true;it.cleanMs=(it.cleanMs||0)+dt;
-   if(it.cleanMs>=5000){it.done=true;it.cleaning=false;say('Готово! Очистка заняла 5 секунд. Вези материал к складу.');}
-  }
  });
+ // Только один очиститель обрабатывает мусор за раз — по очереди.
+ let activeItem=items.find(it=>it.cleaning&&!it.done);
+ if(!activeItem){
+  activeItem=items.find(it=>tile(it.x,it.y)?.type==='cleaner'&&!it.done);
+  if(activeItem){activeItem.cleaning=true;activeItem.cleanMs=0;say('Очиститель начал работу: 5 секунд.');}
+ }
+ if(activeItem){
+  activeItem.cleanMs=(activeItem.cleanMs||0)+dt;
+  if(activeItem.cleanMs>=5000){
+   activeItem.done=true;activeItem.cleaning=false;activeItem.cleanMs=5000;
+   say('Готово! Очистка завершена. Следующий мусор пойдёт в обработку.');
+  }
+ }
  if(moveClock>620){
   moveClock=0;
   items.forEach(it=>{
