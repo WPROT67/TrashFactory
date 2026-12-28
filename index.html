@@ -124,7 +124,7 @@ function simulate(){
   if(it.anim<1)it.anim=Math.min(1,it.anim+dt/620);
  });
  // Все механизмы работают по очереди: одновременно активен только один.
- let activeItem=items.find(it=>it.processing&&!it.processed);
+ let activeItem=items.find(it=>it.processing);
  if(!activeItem){
   activeItem=items.find(it=>{
    const machine=tile(it.x,it.y)?.type;
