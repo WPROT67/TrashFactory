@@ -123,34 +123,40 @@ function simulate(){
  items.forEach(it=>{
   if(it.anim<1)it.anim=Math.min(1,it.anim+dt/620);
  });
- // Все механизмы работают по очереди: одновременно активен только один.
- let activeItem=items.find(it=>it.processing);
- if(!activeItem){
-  activeItem=items.find(it=>{
-   const machine=tile(it.x,it.y)?.type;
-   return ['cleaner','crusher','sorter','smelter'].includes(machine)&&!it.processedMachines?.includes(machine);
-  });
-  if(activeItem){
-   activeItem.processing=true;activeItem.processingType=tile(activeItem.x,activeItem.y).type;activeItem.processMs=0;
-   say(({cleaner:'Очиститель',crusher:'Дробитель',sorter:'Сортировщик',smelter:'Плавильня'})[activeItem.processingType]+' начал работу!');
-  }
- }
- if(activeItem){
-  const duration=activeItem.processingType==='cleaner'?5000:3000;
-  activeItem.processMs=(activeItem.processMs||0)+dt;
-  if(activeItem.processMs>=duration){
-   const type=activeItem.processingType;
-   activeItem.processedMachines=activeItem.processedMachines||[];
-   activeItem.processedMachines.push(type);
-   if(type==='cleaner')activeItem.done=true;
-   if(type==='crusher')activeItem.crushed=true;
-   if(type==='sorter')activeItem.sorted=true;
-   if(type==='smelter'){
-    if(activeItem.crushed&&activeItem.sorted)activeItem.done=true;
-    else say('Плавильне нужны дробитель и сортировщик перед ней!');
+ // Каждый механизм имеет собственную очередь и собственный таймер.
+ // Поэтому разные механизмы могут работать одновременно.
+ for(let my=0;my<N;my++)for(let mx=0;mx<N;mx++){
+  const machine=tile(mx,my)?.type;
+  if(!['cleaner','crusher','sorter','smelter'].includes(machine))continue;
+  let working=items.find(it=>it.processing&&it.machineX===mx&&it.machineY===my);
+  if(!working){
+   working=items.find(it=>it.x===mx&&it.y===my&&!it.processing&&!(it.processedMachines||[]).includes(machine));
+   if(working){
+    working.processing=true;working.processingType=machine;
+    working.machineX=mx;working.machineY=my;working.processMs=0;
+    say(({cleaner:'Очиститель',crusher:'Дробитель',sorter:'Сортировщик',smelter:'Плавильня'})[machine]+' начал работу!');
    }
-   activeItem.processing=false;activeItem.processed=true;
-   say(type==='smelter'&&!activeItem.done?'Не хватает этапов переработки!':'Готово! Следующий предмет пойдёт в обработку.');
+  }
+  if(working){
+   const duration=machine==='cleaner'?5000:3000;
+   working.processMs=(working.processMs||0)+dt;
+   if(working.processMs>=duration){
+    working.processedMachines=working.processedMachines||[];
+    if(machine==='smelter'&&!(working.crushed&&working.sorted)){
+     working.processMs=0;working.processing=false;
+     working.machineX=null;working.machineY=null;
+     say('Плавильне нужны дробитель и сортировщик перед ней!');
+    }else{
+     working.processedMachines.push(machine);
+     if(machine==='cleaner')working.done=true;
+     if(machine==='crusher')working.crushed=true;
+     if(machine==='sorter')working.sorted=true;
+     if(machine==='smelter')working.done=true;
+     working.processing=false;working.processed=true;
+     working.machineX=null;working.machineY=null;
+     say('Готово! '+({cleaner:'Очиститель',crusher:'Дробитель',sorter:'Сортировщик',smelter:'Плавильня'})[machine]+' завершил обработку.');
+    }
+   }
   }
  }
  if(moveClock>620){
