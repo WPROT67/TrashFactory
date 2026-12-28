@@ -29,13 +29,13 @@ small{color:#b8c8b7}
 <div class="panel"><div id="hint">Собирай мусор рядом с персонажем. Построй первый очиститель!</div><div class="controls">
 <button data-dir="up">▲</button><button data-dir="left">◀</button><button data-dir="down">▼</button><button data-dir="right">▶</button>
 </div><small>Можно также нажимать на карту, чтобы идти к точке.</small></div>
-<div class="panel"><div class="row"><button id="collect">🗑️ Собрать рядом</button><button class="secondary" id="sell">💰 Продать материалы</button></div><div class="row" style="margin-top:8px"><button id="build">🏭 Построить очиститель · 20</button><button class="secondary" id="help">❔ Как играть</button></div></div>
+<div class="panel"><div class="row"><button id="collect">🗑️ Собрать рядом</button><button class="secondary" id="sell">💰 Продать материалы</button></div><div class="row" style="margin-top:8px"><button id="build">🏭 Построить очиститель · 20</button><button id="belt">➡️ Конвейер · 5</button><button class="secondary" id="help">❔ Как играть</button></div></div>
 </div>
 <script>
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
 const ui={money:document.getElementById('money'),trash:document.getElementById('trash'),clean:document.getElementById('clean'),hint:document.getElementById('hint')};
 const player={x:300,y:300,r:13,speed:3.1};
-let money=0,bag=0,clean=0,machines=[],bits=[],target=null,keys={};
+let money=0,bag=0,clean=0,machines=[],belts=[],bits=[],target=null,keys={};
 const rand=(a,b)=>Math.random()*(b-a)+a;
 for(let i=0;i<34;i++)bits.push({x:rand(35,565),y:rand(35,565),type:['🧴','🥫','📄','🛍️'][i%4]});
 function say(t){ui.hint.textContent=t}
@@ -51,6 +51,7 @@ function draw(){
  ctx.fillStyle='#526e50';ctx.fillRect(205,205,190,190);
  ctx.fillStyle='#d9c28d';ctx.fillRect(218,218,164,164);
  ctx.fillStyle='#314d3c';ctx.font='bold 17px system-ui';ctx.textAlign='center';ctx.fillText('ТВОЯ ФАБРИКА',300,245);
+ belts.forEach(b=>{ctx.save();ctx.translate(b.x,b.y);ctx.fillStyle='#344b43';ctx.fillRect(-18,-13,36,26);ctx.strokeStyle='#d3a84f';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-11,0);ctx.lineTo(11,0);ctx.moveTo(5,-6);ctx.lineTo(12,0);ctx.lineTo(5,6);ctx.stroke();ctx.restore()});
  machines.forEach(m=>{ctx.fillStyle='#3e6570';ctx.fillRect(m.x-22,m.y-18,44,36);ctx.fillStyle='#b7d4cb';ctx.fillRect(m.x-14,m.y-10,28,20);ctx.fillStyle='#203b36';ctx.font='10px system-ui';ctx.fillText('ОЧИСТКА',m.x,m.y+31)});
  bits.forEach(b=>{ctx.font='23px sans-serif';ctx.textAlign='center';ctx.fillText(b.type,b.x,b.y+8)});
  // player shadow and avatar
@@ -72,13 +73,13 @@ document.getElementById('build').onclick=()=>{
  if(machines.length>=3){say('Пока доступно максимум 3 очистителя.');return}
  money-=20;machines.push({x:player.x,y:player.y,clock:0});say('Очиститель построен! Подойди к нему с мусором.');updateUI();draw();
 };
-document.getElementById('sell').onclick=()=>{
+document.getElementById('belt').onclick=()=>{\n if(money<5){say('Для конвейера нужно 5 монет. Собери и продай мусор!');return}\n if(belts.length>=20){say('Можно построить максимум 20 секций конвейера.');return}\n money-=5;belts.push({x:player.x,y:player.y});say('Конвейер установлен! Он будет двигать мусор к ближайшему очистителю.');updateUI();draw();\n};\ndocument.getElementById('sell').onclick=()=>{
  if(clean>0){money+=clean*5;let n=clean;clean=0;say('Продано '+n+' переработанных материалов за '+(n*5)+' монет.')}
  else if(bag>0){let n=bag;bag=0;money+=n*2;say('Продан сырой мусор: '+n+' шт. Получено '+(n*2)+' монет.')}
  else say('Пока нечего продавать!');
  updateUI();
 };
-document.getElementById('help').onclick=()=>say('Управление: стрелки или касание карты. Собирай мусор кнопкой. Сырой мусор можно продать за 2 монеты, а после очистки — за 5!');
+document.getElementById('help').onclick=()=>say('Стрелки или касание карты — движение. Собирай мусор. Конвейер стоит 5 монет и двигает мусор к ближайшему очистителю. Сырой мусор продаётся за 2 монеты, очищенный — за 5!');
 document.querySelectorAll('[data-dir]').forEach(btn=>{const d=btn.dataset.dir;const vec={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[d];let timer;const start=()=>{move(...vec);timer=setInterval(()=>move(...vec),45)};const stop=()=>clearInterval(timer);btn.addEventListener('pointerdown',start);['pointerup','pointerleave','pointercancel'].forEach(e=>btn.addEventListener(e,stop))});
 canvas.addEventListener('pointerdown',e=>{const r=canvas.getBoundingClientRect();target={x:(e.clientX-r.left)*600/r.width,y:(e.clientY-r.top)*600/r.height};say('Иди к отмеченному месту!')});
 function loop(){
