@@ -73,7 +73,12 @@ document.getElementById('build').onclick=()=>{
  if(machines.length>=3){say('Пока доступно максимум 3 очистителя.');return}
  money-=20;machines.push({x:player.x,y:player.y,clock:0});say('Очиститель построен! Подойди к нему с мусором.');updateUI();draw();
 };
-document.getElementById('belt').onclick=()=>{\n if(money<5){say('Для конвейера нужно 5 монет. Собери и продай мусор!');return}\n if(belts.length>=20){say('Можно построить максимум 20 секций конвейера.');return}\n money-=5;belts.push({x:player.x,y:player.y});say('Конвейер установлен! Он будет двигать мусор к ближайшему очистителю.');updateUI();draw();\n};\ndocument.getElementById('sell').onclick=()=>{
+document.getElementById('belt').onclick=()=>{
+ if(money<5){say('Для конвейера нужно 5 монет. Собери и продай мусор!');return}
+ if(belts.length>=20){say('Можно построить максимум 20 секций конвейера.');return}
+ money-=5;belts.push({x:player.x,y:player.y});say('Конвейер установлен! Он будет двигать мусор к ближайшему очистителю.');updateUI();draw();
+};
+document.getElementById('sell').onclick=()=>{
  if(clean>0){money+=clean*5;let n=clean;clean=0;say('Продано '+n+' переработанных материалов за '+(n*5)+' монет.')}
  else if(bag>0){let n=bag;bag=0;money+=n*2;say('Продан сырой мусор: '+n+' шт. Получено '+(n*2)+' монет.')}
  else say('Пока нечего продавать!');
