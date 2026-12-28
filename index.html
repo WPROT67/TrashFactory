@@ -51,6 +51,16 @@ let money=50,raw=0,clean=0,cleanValue=0,autoSell=false,tool='belt',tick=0,items=
 const source={x:0,y:4},exit={x:9,y:4};
 const trashTypes=[{id:'plastic',icon:'🧴',name:'Пластик'},{id:'metal',icon:'🥫',name:'Металл'},{id:'paper',icon:'📄',name:'Бумага'}];
 const recipes={metal:['crusher','smelter'],plastic:['smelter'],paper:['crusher','press']};
+const materialSprites=new Image();
+materialSprites.src='sprites.svg';
+function spriteCell(it){
+ const progress=it.recipeProgress||0;
+ if(it.kind==='metal')return it.done?2:progress>0?1:0;
+ if(it.kind==='plastic')return it.done?4:3;
+ return it.done?8:progress>0?6:5;
+}
+
+const recipes={metal:['crusher','smelter'],plastic:['smelter'],paper:['crusher','press']};
 let last=Date.now(),spawnClock=0,moveClock=0;
 function say(t){$('message').textContent=t}
 function update(){ $('money').textContent=money;$('raw').textContent=raw;$('clean').textContent=clean;$('autoSell').textContent='🤖 Автопродажа: '+(autoSell?'ВКЛ':'ВЫКЛ');$('autoSell').classList.toggle('auto-on',autoSell); }
@@ -93,7 +103,7 @@ function draw(){
  ctx.fillStyle='#8c6a39';ctx.fillRect(4*S+0,0,0,0);
  ctx.fillStyle='#bd8745';ctx.fillRect(source.x*S+5,source.y*S+5,50,50);ctx.fillStyle='#1f2828';ctx.fillRect( source.x*S+11,source.y*S+11,38,38);ctx.fillStyle='#fff0c8';ctx.font='bold 10px system-ui';ctx.textAlign='center';ctx.fillText('МУСОР',30,source.y*S+34);
  ctx.fillStyle='#477d69';ctx.fillRect(exit.x*S+5,exit.y*S+5,50,50);ctx.fillStyle='#e8f4e8';ctx.font='bold 10px system-ui';ctx.fillText('СКЛАД',exit.x*S+30,exit.y*S+34);
- items.forEach(it=>{const a=it.anim||1;const p=center(it.x+(it.fromX-it.x)*(1-a),it.y+(it.fromY-it.y)*(1-a));ctx.fillStyle=it.done?'#8de0ae':'#d7c18b';ctx.beginPath();ctx.arc(p.x,p.y,13,0,Math.PI*2);ctx.fill();ctx.font='16px sans-serif';ctx.textAlign='center';ctx.fillStyle='#1b2725';const kind=trashTypes.find(v=>v.id===it.kind);ctx.fillText(it.done?'✓':(kind?kind.icon:'♻'),p.x,p.y+6)});
+ items.forEach(it=>{const a=it.anim||1;const p=center(it.x+(it.fromX-it.x)*(1-a),it.y+(it.fromY-it.y)*(1-a));if(materialSprites.complete&&materialSprites.naturalWidth){const cell=spriteCell(it);ctx.drawImage(materialSprites,(cell%3)*64,Math.floor(cell/3)*64,64,64,p.x-23,p.y-23,46,46);}else{ctx.fillStyle='#d7c18b';ctx.beginPath();ctx.arc(p.x,p.y,13,0,Math.PI*2);ctx.fill();}});
 }
 function selectTool(t){tool=t;document.querySelectorAll('.tool').forEach(b=>b.classList.toggle('active',b.dataset.tool===t));}
 document.querySelectorAll('.tool').forEach(b=>b.addEventListener('click',()=>selectTool(b.dataset.tool)));
