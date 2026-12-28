@@ -19,7 +19,7 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:1/1;touch-action:manipu
 .tool.active{background:#b18b40;border-color:#f0d18a;color:#171c1b}
 .actions{display:flex;gap:8px}.actions button{flex:1}
 button{border:0;border-radius:11px;padding:12px 9px;background:#d3a84f;color:#18201d;font-weight:800;font-size:14px}
-button.secondary{background:#405b53;color:#fff}
+button.secondary{background:#405b53;color:#fff}.auto-on{background:#347a58!important;color:#fff!important}
 #help{font-size:12px;color:#c1ceca}
 @media(max-width:390px){h1{font-size:18px}.stats{gap:6px}.stat{font-size:11px}.tool{min-height:60px}}
 </style>
@@ -37,24 +37,24 @@ button.secondary{background:#405b53;color:#fff}
 <button class="tool" data-tool="rotate">🔄<small>Поворот</small></button>
 <button class="tool" data-tool="delete">🔨<small>Убрать</small></button>
 </div></section>
-<section class="panel actions"><button id="sell">💰 Продать материалы</button><button class="secondary" id="helpBtn">❔ Как играть</button><button class="secondary" id="reset">↻ Сброс</button></section>
+<section class="panel actions"><button id="sell">💰 Продать материалы</button><button class="secondary" id="autoSell">🤖 Автопродажа: ВЫКЛ</button><button class="secondary" id="helpBtn">❔ Как играть</button><button class="secondary" id="reset">↻ Сброс</button></section>
 <div id="help">Слева — загрузчик мусора. Справа — приёмник. Стрелки на конвейерах показывают направление. Нажми на уже поставленный конвейер, чтобы повернуть его.</div>
 </main>
 <script>
 (function(){
 const N=10,S=60,canvas=document.getElementById('board'),ctx=canvas.getContext('2d');
 const $=id=>document.getElementById(id);
-let money=50,raw=0,clean=0,tool='belt',tick=0,items=[],tiles=Array.from({length:N*N},()=>null);
+let money=50,raw=0,clean=0,autoSell=false,tool='belt',tick=0,items=[],tiles=Array.from({length:N*N},()=>null);
 const source={x:0,y:4},exit={x:9,y:4};
 let last=Date.now(),spawnClock=0,moveClock=0;
 function say(t){$('message').textContent=t}
-function update(){ $('money').textContent=money;$('raw').textContent=raw;$('clean').textContent=clean; }
+function update(){ $('money').textContent=money;$('raw').textContent=raw;$('clean').textContent=clean;$('autoSell').textContent='🤖 Автопродажа: '+(autoSell?'ВКЛ':'ВЫКЛ');$('autoSell').classList.toggle('auto-on',autoSell); }
 function idx(x,y){return y*N+x}
 function inside(x,y){return x>=0&&y>=0&&x<N&&y<N}
 function tile(x,y){return inside(x,y)?tiles[idx(x,y)]:null}
 function put(x,y,v){if(inside(x,y))tiles[idx(x,y)]=v}
-function save(){try{localStorage.setItem('trashFactorySave',JSON.stringify({money,raw,clean,tiles,items}));}catch(e){}}
-function load(){try{const d=JSON.parse(localStorage.getItem('trashFactorySave')||'null');if(d&&Array.isArray(d.tiles)&&d.tiles.length===N*N){money=d.money||0;raw=d.raw||0;clean=d.clean||0;tiles=d.tiles;items=Array.isArray(d.items)?d.items:[];}}catch(e){}}
+function save(){try{localStorage.setItem('trashFactorySave',JSON.stringify({money,raw,clean,autoSell,tiles,items}));}catch(e){}}
+function load(){try{const d=JSON.parse(localStorage.getItem('trashFactorySave')||'null');if(d&&Array.isArray(d.tiles)&&d.tiles.length===N*N){money=d.money||0;raw=d.raw||0;clean=d.clean||0;autoSell=!!d.autoSell;tiles=d.tiles;items=Array.isArray(d.items)?d.items:[];}}catch(e){}}
 function center(x,y){return {x:x*S+S/2,y:y*S+S/2}}
 function draw(){
  ctx.clearRect(0,0,600,600);
@@ -163,15 +163,16 @@ function simulate(){
    else if(here&&here.type==='belt'){next=nextCell(it.x,it.y,here.dir);}
    else if(here&&['cleaner','crusher','sorter','smelter'].includes(here.type)){next={x:it.x+1,y:it.y};}
    if(next&&inside(next.x,next.y)&&(tile(next.x,next.y)|| (next.x===exit.x&&next.y===exit.y))){it.fromX=it.x;it.fromY=it.y;it.x=next.x;it.y=next.y;it.anim=0;}
-   if(it.x===exit.x&&it.y===exit.y){if(it.done)clean++;else raw++;it.remove=true;}
+   if(it.x===exit.x&&it.y===exit.y){if(it.done){if(autoSell){money+=5;say('🤖 Автопродажа: материал продан за 5 монет!');}else clean++;}else raw++;it.remove=true;}
   });
   items=items.filter(it=>!it.remove);update();save();
  }
  draw();requestAnimationFrame(simulate);
 }
+$('autoSell').onclick=()=>{autoSell=!autoSell;update();save();say(autoSell?'Автопродажа включена! Готовые материалы будут продаваться на складе.':'Автопродажа выключена. Материалы будут копиться на складе.');};
 $('sell').onclick=()=>{if(clean>0){money+=clean*5;say('Продано готовых материалов: '+clean+' шт. +'+(clean*5)+' монет.');clean=0;}else if(raw>0){money+=raw*2;say('Продан сырой мусор: '+raw+' шт. +'+(raw*2)+' монет.');raw=0;}else say('Пока нет материалов для продажи.');update();save();};
 $('helpBtn').onclick=()=>say('Поставь конвейеры от загрузчика слева к складу справа. Стрелка должна смотреть по ходу движения. Очиститель ставь прямо на маршрут: он переработает мусор, а готовый материал доедет до склада. На складе нажми «Продать материалы».');
-$('reset').onclick=()=>{if(confirm('Сбросить фабрику и начать заново?')){money=50;raw=0;clean=0;items=[];tiles=Array.from({length:N*N},()=>null);save();update();draw();say('Фабрика сброшена. Построй новый маршрут!');}};
+$('reset').onclick=()=>{if(confirm('Сбросить фабрику и начать заново?')){money=50;raw=0;clean=0;autoSell=false;items=[];tiles=Array.from({length:N*N},()=>null);save();update();draw();say('Фабрика сброшена. Построй новый маршрут!');}};
 load();update();draw();spawn();requestAnimationFrame(simulate);
 })();
 </script></body></html>
