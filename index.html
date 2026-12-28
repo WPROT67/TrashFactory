@@ -88,11 +88,34 @@ document.getElementById('help').onclick=()=>say('Стрелки или каса�
 document.querySelectorAll('[data-dir]').forEach(btn=>{const d=btn.dataset.dir;const vec={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[d];let timer;const start=()=>{move(...vec);timer=setInterval(()=>move(...vec),45)};const stop=()=>clearInterval(timer);btn.addEventListener('pointerdown',start);['pointerup','pointerleave','pointercancel'].forEach(e=>btn.addEventListener(e,stop))});
 canvas.addEventListener('pointerdown',e=>{const r=canvas.getBoundingClientRect();target={x:(e.clientX-r.left)*600/r.width,y:(e.clientY-r.top)*600/r.height};say('Иди к отмеченному месту!')});
 function loop(){
- if(target){let dx=target.x-player.x,dy=target.y-player.y,d=Math.hypot(dx,dy);if(d<5)target=null;else move(dx/d,dy/d)}
- machines.forEach(m=>{if(bag>0&&near(player,m,62)){m.clock++;if(m.clock>80){bag--;clean++;m.clock=0;updateUI();say('Очиститель переработал 1 единицу мусора!')}}});
- // Конвейер подхватывает мусор рядом и везёт к ближайшему очистителю.
- belts.forEach(b=>{const item=bits.find(v=>near(v,b,30));if(item&&machines.length){const m=machines.reduce((best,v)=>Math.hypot(v.x-b.x,v.y-b.y)<Math.hypot(best.x-b.x,best.y-b.y)?v:best,machines[0]);const dx=m.x-item.x,dy=m.y-item.y,d=Math.hypot(dx,dy)||1;item.x+=dx/d*0.75;item.y+=dy/d*0.75;if(near(item,m,25)){bits.splice(bits.indexOf(item),1);clean++;updateUI();say('Конвейер доставил мусор в очиститель! +1 материал.')}}});
- draw();requestAnimationFrame(loop)
+ if(target){
+  const dx=target.x-player.x,dy=target.y-player.y,d=Math.hypot(dx,dy);
+  if(d<5) target=null; else move(dx/d,dy/d);
+ }
+ machines.forEach(m=>{
+  if(bag>0&&near(player,m,62)){
+   m.clock++;
+   if(m.clock>80){bag--;clean++;m.clock=0;updateUI();say('Очиститель переработал 1 единицу мусора!');}
+  }
+ });
+ belts.forEach(b=>{
+  if(bits.length===0||machines.length===0) return;
+  let item=null;
+  for(let i=0;i<bits.length;i++){if(near(bits[i],b,30)){item=bits[i];break;}}
+  if(!item) return;
+  let machine=machines[0],bestDistance=Math.hypot(machine.x-b.x,machine.y-b.y);
+  for(let i=1;i<machines.length;i++){
+   const distance=Math.hypot(machines[i].x-b.x,machines[i].y-b.y);
+   if(distance<bestDistance){machine=machines[i];bestDistance=distance;}
+  }
+  const dx=machine.x-item.x,dy=machine.y-item.y,d=Math.hypot(dx,dy)||1;
+  item.x+=dx/d*0.75;item.y+=dy/d*0.75;
+  if(near(item,machine,25)){
+   bits.splice(bits.indexOf(item),1);clean++;updateUI();say('Конвейер доставил мусор к очистителю! +1 материал.');
+  }
+ });
+ draw();
+ requestAnimationFrame(loop);
 }
 updateUI();draw();loop();
 </script>
