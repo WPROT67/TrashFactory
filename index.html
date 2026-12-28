@@ -21,6 +21,7 @@ canvas{display:block;width:100%;height:auto;aspect-ratio:1/1;touch-action:manipu
 button{border:0;border-radius:11px;padding:12px 9px;background:#d3a84f;color:#18201d;font-weight:800;font-size:14px}
 button.secondary{background:#405b53;color:#fff}.auto-on{background:#347a58!important;color:#fff!important}
 #help{font-size:12px;color:#c1ceca}
+#sorterPanel{display:none}#sorterPanel.open{display:block}#sorterPanel label{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:9px 0}#sorterPanel select{background:#304346;color:#fff;border:1px solid #718080;border-radius:8px;padding:8px;max-width:145px}
 @media(max-width:390px){h1{font-size:18px}.stats{gap:6px}.stat{font-size:11px}.tool{min-height:60px}}
 </style>
 </head>
@@ -28,6 +29,7 @@ button.secondary{background:#405b53;color:#fff}.auto-on{background:#347a58!impor
 <header><h1>♻️ Trash Factory</h1><div class="stats"><span class="stat">🪙 <b id="money">50</b></span><span class="stat">🗑️ <b id="raw">0</b></span><span class="stat">📦 <b id="clean">0</b></span></div></header>
 <div id="boardWrap"><canvas id="board" width="600" height="600"></canvas></div>
 <section class="panel"><div id="message">Построй путь конвейера от загрузчика слева к выходу справа. Поставь очиститель на пути!</div></section>
+<section class="panel" id="sorterPanel"><b>🔀 Настройки сортировщика</b><div style="font-size:12px;color:#c1ceca;margin-top:5px">Выбери направление для каждого вида мусора. Поставь конвейер рядом с выходом.</div><label>🧴 Пластик <select data-route="plastic"><option value="0">➡️ Вправо</option><option value="1">⬇️ Вниз</option><option value="2">⬅️ Влево</option><option value="3">⬆️ Вверх</option></select></label><label>🥫 Металл <select data-route="metal"><option value="0">➡️ Вправо</option><option value="1" selected>⬇️ Вниз</option><option value="2">⬅️ Влево</option><option value="3">⬆️ Вверх</option></select></label><label>📄 Бумага <select data-route="paper"><option value="0">➡️ Вправо</option><option value="1">⬇️ Вниз</option><option value="2" selected>⬅️ Влево</option><option value="3">⬆️ Вверх</option></select></label><button class="secondary" id="closeSorter">Готово</button></section>
 <section class="panel"><div class="tools">
 <button class="tool active" data-tool="belt">➡️<small>Конвейер · 2</small></button>
 <button class="tool" data-tool="cleaner">⚙️<small>Очиститель · 20</small></button>
@@ -46,6 +48,7 @@ const N=10,S=60,canvas=document.getElementById('board'),ctx=canvas.getContext('2
 const $=id=>document.getElementById(id);
 let money=50,raw=0,clean=0,cleanValue=0,autoSell=false,tool='belt',tick=0,items=[],tiles=Array.from({length:N*N},()=>null);
 const source={x:0,y:4},exit={x:9,y:4};
+const trashTypes=[{id:'plastic',icon:'🧴',name:'Пластик'},{id:'metal',icon:'🥫',name:'Металл'},{id:'paper',icon:'📄',name:'Бумага'}];
 let last=Date.now(),spawnClock=0,moveClock=0;
 function say(t){$('message').textContent=t}
 function update(){ $('money').textContent=money;$('raw').textContent=raw;$('clean').textContent=clean;$('autoSell').textContent='🤖 Автопродажа: '+(autoSell?'ВКЛ':'ВЫКЛ');$('autoSell').classList.toggle('auto-on',autoSell); }
@@ -88,7 +91,7 @@ function draw(){
  ctx.fillStyle='#8c6a39';ctx.fillRect(4*S+0,0,0,0);
  ctx.fillStyle='#bd8745';ctx.fillRect(source.x*S+5,source.y*S+5,50,50);ctx.fillStyle='#1f2828';ctx.fillRect( source.x*S+11,source.y*S+11,38,38);ctx.fillStyle='#fff0c8';ctx.font='bold 10px system-ui';ctx.textAlign='center';ctx.fillText('МУСОР',30,source.y*S+34);
  ctx.fillStyle='#477d69';ctx.fillRect(exit.x*S+5,exit.y*S+5,50,50);ctx.fillStyle='#e8f4e8';ctx.font='bold 10px system-ui';ctx.fillText('СКЛАД',exit.x*S+30,exit.y*S+34);
- items.forEach(it=>{const a=it.anim||1;const p=center(it.x+(it.fromX-it.x)*(1-a),it.y+(it.fromY-it.y)*(1-a));ctx.fillStyle=it.done?'#8de0ae':'#d7c18b';ctx.beginPath();ctx.arc(p.x,p.y,12,0,Math.PI*2);ctx.fill();ctx.font='16px sans-serif';ctx.fillStyle='#1b2725';ctx.fillText(it.done?'✓':'♻',p.x,p.y+6)});
+ items.forEach(it=>{const a=it.anim||1;const p=center(it.x+(it.fromX-it.x)*(1-a),it.y+(it.fromY-it.y)*(1-a));ctx.fillStyle=it.done?'#8de0ae':'#d7c18b';ctx.beginPath();ctx.arc(p.x,p.y,13,0,Math.PI*2);ctx.fill();ctx.font='16px sans-serif';ctx.textAlign='center';ctx.fillStyle='#1b2725';const kind=trashTypes.find(v=>v.id===it.kind);ctx.fillText(it.done?'✓':(kind?kind.icon:'♻'),p.x,p.y+6)});
 }
 function selectTool(t){tool=t;document.querySelectorAll('.tool').forEach(b=>b.classList.toggle('active',b.dataset.tool===t));}
 document.querySelectorAll('.tool').forEach(b=>b.addEventListener('click',()=>selectTool(b.dataset.tool)));
@@ -96,6 +99,7 @@ canvas.addEventListener('pointerdown',e=>{
  const r=canvas.getBoundingClientRect(),x=Math.floor((e.clientX-r.left)*N/r.width),y=Math.floor((e.clientY-r.top)*N/r.height);
  if(!inside(x,y)||((x===source.x&&y===source.y)||(x===exit.x&&y===exit.y)))return;
  const t=tile(x,y);
+ if(t&&t.type==='sorter'&&tool!=='delete'){openSorter(x,y);return;}
  if(tool==='belt'){
   if(t&&t.type==='belt'){t.dir=(t.dir+1)%4;say('Конвейер повернут.');}
   else if(t){say('Клетка занята механизмом.');}
@@ -115,8 +119,12 @@ canvas.addEventListener('pointerdown',e=>{
  }
  update();draw();save();
 });
+let selectedSorter=null;
+function openSorter(x,y){selectedSorter={x,y};const t=tile(x,y);const routes=t.routes||{plastic:0,metal:1,paper:2};document.querySelectorAll('#sorterPanel select').forEach(s=>s.value=String(routes[s.dataset.route]??0));$('sorterPanel').classList.add('open');say('Настрой направления сортировщика для пластика, металла и бумаги.');}
+document.querySelectorAll('#sorterPanel select').forEach(s=>s.addEventListener('change',()=>{if(!selectedSorter)return;const t=tile(selectedSorter.x,selectedSorter.y);if(t){t.routes=t.routes||{plastic:0,metal:1,paper:2};t.routes[s.dataset.route]=Number(s.value);save();say('Маршрут для '+({plastic:'пластика',metal:'металла',paper:'бумаги'})[s.dataset.route]+' сохранён!');}}));
+$('closeSorter').onclick=()=>{$('sorterPanel').classList.remove('open');selectedSorter=null;};
 function nextCell(x,y,dir){return dir===0?{x:x+1,y:y}:dir===1?{x:x,y:y+1}:dir===2?{x:x-1,y:y}: {x:x,y:y-1};}
-function spawn(){if(items.length<8){items.push({x:0,y:4,fromX:0,fromY:4,anim:1,done:false});}}
+function spawn(){if(items.length<8){const kind=trashTypes[Math.floor(Math.random()*trashTypes.length)].id;items.push({x:0,y:4,fromX:0,fromY:4,anim:1,done:false,kind});}}
 function simulate(){
  const now=Date.now(),dt=Math.min(100,now-last);last=now;spawnClock+=dt;moveClock+=dt;
  if(spawnClock>2600){spawnClock=0;spawn();}
@@ -161,7 +169,8 @@ function simulate(){
    let next=null;
    if(it.x===source.x&&it.y===source.y){next={x:1,y:source.y};}
    else if(here&&here.type==='belt'){next=nextCell(it.x,it.y,here.dir);}
-   else if(here&&['cleaner','crusher','sorter','smelter'].includes(here.type)){next={x:it.x+1,y:it.y};}
+   else if(here&&here.type==='sorter'){const routes=here.routes||{plastic:0,metal:1,paper:2};next=nextCell(it.x,it.y,routes[it.kind]??0);}
+   else if(here&&['cleaner','crusher','smelter'].includes(here.type)){next={x:it.x+1,y:it.y};}
    if(next&&inside(next.x,next.y)&&(tile(next.x,next.y)|| (next.x===exit.x&&next.y===exit.y))){it.fromX=it.x;it.fromY=it.y;it.x=next.x;it.y=next.y;it.anim=0;}
    if(it.x===exit.x&&it.y===exit.y){if(it.done){const steps=(it.processedMachines||[]).length;const price=5+Math.max(0,steps-1)*3;if(autoSell){money+=price;say('🤖 Автопродажа: материал продан за '+price+' монет ('+steps+' этапа обработки)!');}else{clean++;cleanValue+=price;say('Готовый материал на складе: цена '+price+' монет ('+steps+' этапа обработки).');}}else raw++;it.remove=true;}
   });
