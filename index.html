@@ -50,7 +50,6 @@ const $=id=>document.getElementById(id);
 let money=50,raw=0,clean=0,cleanValue=0,autoSell=false,tool='belt',tick=0,items=[],tiles=Array.from({length:N*N},()=>null);
 const source={x:0,y:4},exit={x:9,y:4};
 const trashTypes=[{id:'plastic',icon:'🧴',name:'Пластик'},{id:'metal',icon:'🥫',name:'Металл'},{id:'paper',icon:'📄',name:'Бумага'}];
-const recipes={metal:['crusher','smelter'],plastic:['smelter'],paper:['crusher','press']};
 const materialSprites=new Image();
 materialSprites.src='sprites.svg';
 function spriteCell(it){
