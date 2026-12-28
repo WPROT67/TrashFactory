@@ -31,6 +31,9 @@ button.secondary{background:#405b53;color:#fff}
 <section class="panel"><div class="tools">
 <button class="tool active" data-tool="belt">➡️<small>Конвейер · 2</small></button>
 <button class="tool" data-tool="cleaner">⚙️<small>Очиститель · 20</small></button>
+<button class="tool" data-tool="crusher">🪨<small>Дробитель · 25</small></button>
+<button class="tool" data-tool="sorter">🔀<small>Сортировщик · 35</small></button>
+<button class="tool" data-tool="smelter">🔥<small>Плавильня · 50</small></button>
 <button class="tool" data-tool="rotate">🔄<small>Поворот</small></button>
 <button class="tool" data-tool="delete">🔨<small>Убрать</small></button>
 </div></section>
@@ -72,11 +75,12 @@ function draw(){
     if(t.dir===2){ctx.moveTo(cx-13,cy);ctx.lineTo(cx+7,cy-11);ctx.lineTo(cx+7,cy+11)}
     if(t.dir===3){ctx.moveTo(cx,cy-13);ctx.lineTo(cx-11,cy+7);ctx.lineTo(cx+11,cy+7)}
     ctx.closePath();ctx.fill();
-   }else if(t.type==='cleaner'){
-    ctx.fillStyle='#526c70';ctx.fillRect(px+4,py+4,52,52);ctx.fillStyle='#b8c5bd';ctx.fillRect(px+10,py+10,40,40);
-    ctx.fillStyle='#283638';ctx.fillRect(px+17,py+17,26,26);ctx.fillStyle='#e2b94c';ctx.font='bold 22px system-ui';ctx.textAlign='center';ctx.fillText('⚙',px+30,py+39);
-    const working=items.find(it=>it.x===x&&it.y===y&&it.cleaning);
-    if(working){const progress=Math.min(1,working.cleanMs/5000);ctx.fillStyle='#172222';ctx.fillRect(px+4,py-5,52,5);ctx.fillStyle='#62d69a';ctx.fillRect(px+4,py-5,52*progress,5);ctx.fillStyle='#fff';ctx.font='9px system-ui';ctx.fillText(Math.ceil((5000-working.cleanMs)/1000)+'с',px+30,py+3);}
+   }else if(t.type==='cleaner'||t.type==='crusher'||t.type==='sorter'||t.type==='smelter'){
+    const machine={cleaner:['#526c70','#e2b94c','⚙'],crusher:['#705a43','#e6b56c','🪨'],sorter:['#405f70','#8ed8e8','🔀'],smelter:['#713f32','#ff9a54','🔥']}[t.type];
+    ctx.fillStyle=machine[0];ctx.fillRect(px+4,py+4,52,52);ctx.fillStyle='#b8c5bd';ctx.fillRect(px+10,py+10,40,40);
+    ctx.fillStyle='#283638';ctx.fillRect(px+17,py+17,26,26);ctx.font='bold 19px system-ui';ctx.textAlign='center';ctx.fillText(machine[2],px+30,py+38);
+    const working=items.find(it=>it.x===x&&it.y===y&&it.processing);
+    if(working){const duration=working.processingType==='cleaner'?5000:3000;const progress=Math.min(1,working.processMs/duration);ctx.fillStyle='#172222';ctx.fillRect(px+4,py-5,52,5);ctx.fillStyle='#62d69a';ctx.fillRect(px+4,py-5,52*progress,5);ctx.fillStyle='#fff';ctx.font='9px system-ui';ctx.fillText(Math.ceil((duration-working.processMs)/1000)+'с',px+30,py+3);}
    }
   }
  }
@@ -97,10 +101,12 @@ canvas.addEventListener('pointerdown',e=>{
   else if(t){say('Клетка занята механизмом.');}
   else if(money<2){say('Нужно 2 монеты для конвейера.');}
   else{money-=2;put(x,y,{type:'belt',dir:0});say('Конвейер установлен! Нажми на него ещё раз, чтобы изменить направление.');}
- }else if(tool==='cleaner'){
+ }else if(['cleaner','crusher','sorter','smelter'].includes(tool)){
+  const costs={cleaner:20,crusher:25,sorter:35,smelter:50};
+  const names={cleaner:'Очиститель',crusher:'Дробитель',sorter:'Сортировщик',smelter:'Плавильня'};
   if(t){say('Клетка уже занята.');}
-  else if(money<20){say('Очиститель стоит 20 монет. Продай готовые материалы.');}
-  else{money-=20;put(x,y,{type:'cleaner'});say('Очиститель установлен! Проведи конвейер через него.');}
+  else if(money<costs[tool]){say(names[tool]+' стоит '+costs[tool]+' монет. Продай материалы.');}
+  else{money-=costs[tool];put(x,y,{type:tool});say(names[tool]+' установлен! Проведи конвейер через него.');}
  }else if(tool==='rotate'){
   if(t&&t.type==='belt'){t.dir=(t.dir+1)%4;say('Направление ленты изменено.');}
   else say('Выбери конвейер, чтобы повернуть его.');
@@ -117,28 +123,45 @@ function simulate(){
  items.forEach(it=>{
   if(it.anim<1)it.anim=Math.min(1,it.anim+dt/620);
  });
- // Только один очиститель обрабатывает мусор за раз — по очереди.
- let activeItem=items.find(it=>it.cleaning&&!it.done);
+ // Все механизмы работают по очереди: одновременно активен только один.
+ let activeItem=items.find(it=>it.processing&&!it.processed);
  if(!activeItem){
-  activeItem=items.find(it=>tile(it.x,it.y)?.type==='cleaner'&&!it.done);
-  if(activeItem){activeItem.cleaning=true;activeItem.cleanMs=0;say('Очиститель начал работу: 5 секунд.');}
+  activeItem=items.find(it=>{
+   const machine=tile(it.x,it.y)?.type;
+   return ['cleaner','crusher','sorter','smelter'].includes(machine)&&!it.processedMachines?.includes(machine);
+  });
+  if(activeItem){
+   activeItem.processing=true;activeItem.processingType=tile(activeItem.x,activeItem.y).type;activeItem.processMs=0;
+   say(({cleaner:'Очиститель',crusher:'Дробитель',sorter:'Сортировщик',smelter:'Плавильня'})[activeItem.processingType]+' начал работу!');
+  }
  }
  if(activeItem){
-  activeItem.cleanMs=(activeItem.cleanMs||0)+dt;
-  if(activeItem.cleanMs>=5000){
-   activeItem.done=true;activeItem.cleaning=false;activeItem.cleanMs=5000;
-   say('Готово! Очистка завершена. Следующий мусор пойдёт в обработку.');
+  const duration=activeItem.processingType==='cleaner'?5000:3000;
+  activeItem.processMs=(activeItem.processMs||0)+dt;
+  if(activeItem.processMs>=duration){
+   const type=activeItem.processingType;
+   activeItem.processedMachines=activeItem.processedMachines||[];
+   activeItem.processedMachines.push(type);
+   if(type==='cleaner')activeItem.done=true;
+   if(type==='crusher')activeItem.crushed=true;
+   if(type==='sorter')activeItem.sorted=true;
+   if(type==='smelter'){
+    if(activeItem.crushed&&activeItem.sorted)activeItem.done=true;
+    else say('Плавильне нужны дробитель и сортировщик перед ней!');
+   }
+   activeItem.processing=false;activeItem.processed=true;
+   say(type==='smelter'&&!activeItem.done?'Не хватает этапов переработки!':'Готово! Следующий предмет пойдёт в обработку.');
   }
  }
  if(moveClock>620){
   moveClock=0;
   items.forEach(it=>{
    const here=tile(it.x,it.y);
-   if(here&&here.type==='cleaner'&&!it.done){return;}
+   if(here&&['cleaner','crusher','sorter','smelter'].includes(here.type)&&!(it.processedMachines||[]).includes(here.type)){return;}
    let next=null;
    if(it.x===source.x&&it.y===source.y){next={x:1,y:source.y};}
    else if(here&&here.type==='belt'){next=nextCell(it.x,it.y,here.dir);}
-   else if(here&&here.type==='cleaner'){next={x:it.x+1,y:it.y};}
+   else if(here&&['cleaner','crusher','sorter','smelter'].includes(here.type)){next={x:it.x+1,y:it.y};}
    if(next&&inside(next.x,next.y)&&(tile(next.x,next.y)|| (next.x===exit.x&&next.y===exit.y))){it.fromX=it.x;it.fromY=it.y;it.x=next.x;it.y=next.y;it.anim=0;}
    if(it.x===exit.x&&it.y===exit.y){if(it.done)clean++;else raw++;it.remove=true;}
   });
