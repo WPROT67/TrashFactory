@@ -85,7 +85,9 @@ canvas.addEventListener('pointerdown',e=>{const r=canvas.getBoundingClientRect()
 function loop(){
  if(target){let dx=target.x-player.x,dy=target.y-player.y,d=Math.hypot(dx,dy);if(d<5)target=null;else move(dx/d,dy/d)}
  machines.forEach(m=>{if(bag>0&&near(player,m,62)){m.clock++;if(m.clock>80){bag--;clean++;m.clock=0;updateUI();say('Очиститель переработал 1 единицу мусора!')}}});
- requestAnimationFrame(loop)
+ // Конвейер подхватывает мусор рядом и везёт к ближайшему очистителю.
+ belts.forEach(b=>{const item=bits.find(v=>near(v,b,30));if(item&&machines.length){const m=machines.reduce((best,v)=>Math.hypot(v.x-b.x,v.y-b.y)<Math.hypot(best.x-b.x,best.y-b.y)?v:best,machines[0]);const dx=m.x-item.x,dy=m.y-item.y,d=Math.hypot(dx,dy)||1;item.x+=dx/d*0.75;item.y+=dy/d*0.75;if(near(item,m,25)){bits.splice(bits.indexOf(item),1);clean++;updateUI();say('Конвейер доставил мусор в очиститель! +1 материал.')}}});
+ draw();requestAnimationFrame(loop)
 }
 updateUI();draw();loop();
 </script>
