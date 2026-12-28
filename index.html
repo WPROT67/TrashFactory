@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#17251f">
+<title>Trash Factory</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101914;color:#f2f5ed;font:15px system-ui, sans-serif;touch-action: manipulation}
+#app{max-width:760px;margin:auto;padding:12px;display:grid;gap:10px}
+header{display:flex;justify-content:space-between;align-items:center;background:#1c2b23;padding:12px;border:1px solid #385443;border-radius:14px}
+h1{font-size:20px;margin:0} .stats{display:flex;gap:12px;font-weight:700;font-size:14px}
+canvas{width:100%;height:auto;aspect-ratio: 1/1;background:#78956b;border:3px solid #405b42;border-radius:14px;display:block;image-rendering:pixelated}
+.panel{background:#1c2b23;border:1px solid #385443;border-radius:14px;padding:10px}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row button{flex:1;min-width:120px}
+button{border:0;border-radius:11px;padding:12px 10px;background:#d3a84f;color:#1b2118;font-weight:800;font-size:14px}
+button:active{transform:scale(.97)}button.secondary{background:#405b4a;color:#fff}
+#hint{color:#d8e6d5;min-height:22px;font-size:13px}
+.controls{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-width:220px;margin:0 auto}
+.controls button{padding:10px;background:#405b4a;color:white;font-size:18px}
+.controls button:nth-child(1){grid-column:2}.controls button:nth-child(2){grid-column:1;grid-row:2}.controls button:nth-child(3){grid-column:2;grid-row:2}.controls button:nth-child(4){grid-column:3;grid-row:2}
+small{color:#b8c8b7}
+</style>
+</head>
+<body>
+<div id="app">
+<header><h1>♻️ Trash Factory</h1><div class="stats"><span>🪙 <b id="money">0</b></span><span>🗑️ <b id="trash">0</b></span><span>📦 <b id="clean">0</b></span></div></header>
+<canvas id="game" width="600" height="600" aria-label="Игровая карта"></canvas>
+<div class="panel"><div id="hint">Собирай мусор рядом с персонажем. Построй первый очиститель!</div><div class="controls">
+<button data-dir="up">▲</button><button data-dir="left">◀</button><button data-dir="down">▼</button><button data-dir="right">▶</button>
+</div><small>Можно также нажимать на карту, чтобы идти к точке.</small></div>
+<div class="panel"><div class="row"><button id="collect">🗑️ Собрать рядом</button><button class="secondary" id="sell">💰 Продать материалы</button></div><div class="row" style="margin-top:8px"><button id="build">🏭 Построить очиститель · 20</button><button class="secondary" id="help">❔ Как играть</button></div></div>
+</div>
+<script>
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+const ui={money:document.getElementById('money'),trash:document.getElementById('trash'),clean:document.getElementById('clean'),hint:document.getElementById('hint')};
+const player={x:300,y:300,r:13,speed:3.1};
+let money=0,bag=0,clean=0,machines=[],bits=[],target=null,keys={};
+const rand=(a,b)=>Math.random()*(b-a)+a;
+for(let i=0;i<34;i++)bits.push({x:rand(35,565),y:rand(35,565),type:['🧴','🥫','📄','🛍️'][i%4]});
+function say(t){ui.hint.textContent=t}
+function updateUI(){ui.money.textContent=money;ui.trash.textContent=bag;ui.clean.textContent=clean}
+function draw(){
+ ctx.clearRect(0,0,600,600);
+ ctx.fillStyle='#86a875';ctx.fillRect(0,0,600,600);
+ ctx.strokeStyle='rgba(35,70,43,.13)';ctx.lineWidth=1;
+ for(let x=0;x<=600;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,600);ctx.stroke()}
+ for(let y=0;y<=600;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(600,y);ctx.stroke()}
+ // path and base
+ ctx.fillStyle='#b8aa82';ctx.fillRect(235,0,130,600);ctx.fillRect(0,235,600,130);
+ ctx.fillStyle='#526e50';ctx.fillRect(205,205,190,190);
+ ctx.fillStyle='#d9c28d';ctx.fillRect(218,218,164,164);
+ ctx.fillStyle='#314d3c';ctx.font='bold 17px system-ui';ctx.textAlign='center';ctx.fillText('ТВОЯ ФАБРИКА',300,245);
+ machines.forEach(m=>{ctx.fillStyle='#3e6570';ctx.fillRect(m.x-22,m.y-18,44,36);ctx.fillStyle='#b7d4cb';ctx.fillRect(m.x-14,m.y-10,28,20);ctx.fillStyle='#203b36';ctx.font='10px system-ui';ctx.fillText('ОЧИСТКА',m.x,m.y+31)});
+ bits.forEach(b=>{ctx.font='23px sans-serif';ctx.textAlign='center';ctx.fillText(b.type,b.x,b.y+8)});
+ // player shadow and avatar
+ ctx.fillStyle='rgba(0,0,0,.2)';ctx.beginPath();ctx.ellipse(player.x,player.y+13,13,5,0,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#315fba';ctx.fillRect(player.x-10,player.y-8,20,23);
+ ctx.fillStyle='#f0c49a';ctx.beginPath();ctx.arc(player.x,player.y-12,9,0,Math.PI*2);ctx.fill();
+ ctx.fillStyle='#253c2b';ctx.fillRect(player.x-7,player.y-17,14,5);
+ if(target){ctx.strokeStyle='#fff';ctx.beginPath();ctx.arc(target.x,target.y,9,0,Math.PI*2);ctx.stroke()}
+}
+function move(dx,dy){player.x=Math.max(18,Math.min(582,player.x+dx*player.speed));player.y=Math.max(18,Math.min(582,player.y+dy*player.speed));draw()}
+function near(a,b,d){return Math.hypot(a.x-b.x,a.y-b.y)<d}
+document.getElementById('collect').onclick=()=>{
+ let found=0;bits=bits.filter(b=>{if(near(player,b,48)){found++;return false}return true});
+ if(found){bag+=found;say('Отлично! Собрано мусора: '+found+'. Отнеси его к очистителю.')}else say('Подойди ближе к мусору!');
+ updateUI();draw();
+};
+document.getElementById('build').onclick=()=>{
+ if(money<20){say('Нужно 20 монет. Продай стартовые материалы? Пока собери мусор и дождись задания.');return}
+ if(machines.length>=3){say('Пока доступно максимум 3 очистителя.');return}
+ money-=20;machines.push({x:player.x,y:player.y,clock:0});say('Очиститель построен! Подойди к нему с мусором.');updateUI();draw();
+};
+document.getElementById('sell').onclick=()=>{
+ if(clean>0){money+=clean*5;let n=clean;clean=0;say('Продано '+n+' переработанных материалов за '+(n*5)+' монет.')}
+ else if(bag>0){let n=bag;bag=0;money+=n*2;say('Продан сырой мусор: '+n+' шт. Получено '+(n*2)+' монет.')}
+ else say('Пока нечего продавать!');
+ updateUI();
+};
+document.getElementById('help').onclick=()=>say('Управление: стрелки или касание карты. Собирай мусор кнопкой. Сырой мусор можно продать за 2 монеты, а после очистки — за 5!');
+document.querySelectorAll('[data-dir]').forEach(btn=>{const d=btn.dataset.dir;const vec={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[d];let timer;const start=()=>{move(...vec);timer=setInterval(()=>move(...vec),45)};const stop=()=>clearInterval(timer);btn.addEventListener('pointerdown',start);['pointerup','pointerleave','pointercancel'].forEach(e=>btn.addEventListener(e,stop))});
+canvas.addEventListener('pointerdown',e=>{const r=canvas.getBoundingClientRect();target={x:(e.clientX-r.left)*600/r.width,y:(e.clientY-r.top)*600/r.height};say('Иди к отмеченному месту!')});
+function loop(){
+ if(target){let dx=target.x-player.x,dy=target.y-player.y,d=Math.hypot(dx,dy);if(d<5)target=null;else move(dx/d,dy/d)}
+ machines.forEach(m=>{if(bag>0&&near(player,m,62)){m.clock++;if(m.clock>80){bag--;clean++;m.clock=0;updateUI();say('Очиститель переработал 1 единицу мусора!')}}});
+ requestAnimationFrame(loop)
+}
+updateUI();draw();loop();
+</script>
+</body></html>
