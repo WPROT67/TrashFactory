@@ -1,25 +1,94 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192" shape-rendering="crispEdges">
 <defs>
- <linearGradient id="steel" x2="0" y2="1"><stop stop-color="#f2f5ff"/><stop offset=".48" stop-color="#9ca9c3"/><stop offset="1" stop-color="#4c566d"/></linearGradient>
- <linearGradient id="blue" x2="0" y2="1"><stop stop-color="#dff7ff"/><stop offset="1" stop-color="#1788ed"/></linearGradient>
- <linearGradient id="paper" x2="0" y2="1"><stop stop-color="#fffdf1"/><stop offset="1" stop-color="#c9c1ae"/></linearGradient>
+ <linearGradient id="iron" x2="0" y2="1"><stop stop-color="#f3f7ff"/><stop offset=".35" stop-color="#aebbd1"/><stop offset=".72" stop-color="#687991"/><stop offset="1" stop-color="#344357"/></linearGradient>
+ <linearGradient id="blue" x2=".15" y2="1"><stop stop-color="#e7ffff"/><stop offset=".3" stop-color="#67d5ff"/><stop offset=".7" stop-color="#1689ed"/><stop offset="1" stop-color="#0750b5"/></linearGradient>
+ <linearGradient id="paper" x2="0" y2="1"><stop stop-color="#fffef5"/><stop offset=".6" stop-color="#f0eadb"/><stop offset="1" stop-color="#bdb4a4"/></linearGradient>
+ <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#ffd28a"/><stop offset=".45" stop-color="#bd7541"/><stop offset="1" stop-color="#673c2e"/></linearGradient>
 </defs>
-<!-- metal scrap -->
-<g transform="translate(2 2)" stroke="#101820" stroke-width="2"><path fill="#9b6542" d="M5 34h10V23h12V8h13v9h12v10h7v22H5z"/><path fill="url(#steel)" d="M9 29h13V17h10v12h12v14H9z"/><path fill="#68758c" d="M31 33h11V14h10v19h8v14H31z"/><path fill="#c6d0e3" d="M4 42h13v-8h8v8h9v10H4z"/></g>
-<!-- crushed metal -->
-<g transform="translate(66 2)" stroke="#101820" stroke-width="2" fill="url(#steel)"><path d="M4 43 10 29 18 32 22 17 31 25 39 8 47 24 56 18 60 34 57 51 9 53z"/><path fill="#eef2ff" d="m18 32 8-9 8 10-8 7zM38 17l8-6 7 11-9 7zM7 43l7-9 9 8-5 10z"/></g>
-<!-- ingot -->
-<g transform="translate(130 5)" stroke="#101820" stroke-width="2"><path fill="#56647e" d="M4 27 16 15 50 15 61 27 56 50 10 50z"/><path fill="url(#steel)" d="M4 27 16 15 50 15 61 27 48 36 14 36z"/><path fill="#dce5f7" d="M16 15h34l11 12H4z"/></g>
-<!-- plastic bottle -->
-<g transform="translate(2 66)" stroke="#06204c" stroke-width="2"><path fill="#0756c7" d="M25 5h14v8h6v6H19v-6h6z"/><path fill="url(#blue)" d="M19 18h25l5 8v22l-7 9H19l-7-9V26z"/><path fill="#e8fbff" d="M20 21h5v27h-5zM29 24h5v26h-5z"/><path fill="#1683ef" d="M13 35h34v9H13z"/></g>
-<!-- plastic pellets -->
-<g transform="translate(66 66)" stroke="#07305e" stroke-width="2" fill="url(#blue)"><circle cx="13" cy="35" r="8"/><circle cx="28" cy="25" r="9"/><circle cx="45" cy="34" r="9"/><circle cx="20" cy="48" r="8"/><circle cx="38" cy="49" r="8"/><circle cx="54" cy="47" r="7"/><path fill="#e9fbff" d="M25 20h5v5h-5zM9 31h4v4H9zM42 29h4v4h-4z"/></g>
-<!-- paper sheets -->
-<g transform="translate(130 66)" stroke="#5d594f" stroke-width="2"><path fill="#c7c0b1" d="M7 18h43v34H7z"/><path fill="url(#paper)" d="M13 10h43v34H13z"/><path fill="#fffdf5" d="M5 4h43v34H5z"/><path stroke="#b8b09f" d="M12 14h28M12 20h28M12 26h28"/></g>
-<!-- shredded paper -->
-<g transform="translate(2 130)" stroke="#6b6559" stroke-width="2" fill="url(#paper)"><path d="m4 27 8-12 8 8 7-17 8 15 9-9 9 18-7 18H9z"/><path fill="#fffdf4" d="m8 39 8-17 8 9 8-18 7 19 9-8 8 16-9 12H13z"/></g>
-<!-- pressed paper block -->
-<g transform="translate(66 130)" stroke="#6b6559" stroke-width="2"><path fill="#b9b09e" d="M7 19 18 8h37v35L44 55H7z"/><path fill="url(#paper)" d="M7 19 18 8h37L44 19z"/><path fill="#e8e1d2" d="M7 19h37v36H7z"/><path stroke="#c3baa9" d="M13 27h25M13 34h25M13 41h25"/></g>
-<!-- paper roll -->
-<g transform="translate(130 130)" stroke="#6a6255" stroke-width="2"><path fill="#d3cabb" d="M8 20h43v30H8z"/><path fill="url(#paper)" d="M8 20 18 9h43v30L51 50H8z"/><ellipse cx="18" cy="35" rx="10" ry="15" fill="#fffaf0"/><ellipse cx="18" cy="35" rx="4" ry="8" fill="#b8ad9b"/><path fill="#fffdf5" d="M22 20h34v7H22z"/></g>
+<!-- 1: mixed metal scrap -->
+<g stroke="#111923" stroke-width="2.5" stroke-linejoin="round">
+ <path fill="#9b5638" d="M7 39 13 27 23 30 25 12 39 8 46 20 57 19 61 34 54 51 15 55Z"/>
+ <path fill="url(#iron)" d="m8 34 9-12 13 3 6 13-7 12H12Z"/>
+ <path fill="#71839c" d="m30 18 13-8 12 7-2 12-15 9-10-8Z"/>
+ <path fill="#cbd7e9" d="m37 31 12-11 11 8-2 19-16 7-10-9Z"/>
+ <path fill="#46566d" d="m8 45 12-5 8 8-5 9-13-2Z"/>
+ <path fill="#e2eafa" d="m17 27 8-5 5 5-2 6-8 3Z"/>
+ <path fill="#d98b4f" d="m5 51 10-5 7 6-4 6H7Z"/>
+ <path fill="#9caac0" d="m44 48 9-7 9 7-5 9-11 1Z"/>
+ <path fill="#fff" stroke="none" d="m18 25 6-3 4 2-7 2Zm24-3 5-4 5 2-8 4Z"/>
+</g>
+<!-- 2: compacted/shredded metal -->
+<g stroke="#111923" stroke-width="2.4" stroke-linejoin="round">
+ <path fill="url(#iron)" d="m68 43 4-13 9 2 2-17 11-7 8 11 9-5 8 14 9-2 7 13-8 13-49 2Z"/>
+ <path fill="#dce6f6" d="m82 31 7-12 9 6-3 12-9 4Z"/>
+ <path fill="#899bb4" d="m99 18 8-5 8 11-7 10-9-5Z"/>
+ <path fill="#f5f7ff" d="m108 35 8-8 10 5 2 10-12 7Z"/>
+ <path fill="#63758f" d="m72 43 8-8 10 6-4 12-12-1Z"/>
+ <path fill="#aebbd0" d="m91 39 9-8 10 9-4 12-13 1Z"/>
+ <path fill="#475a74" d="m111 49 9-8 12 5-5 10-13 1Z"/>
+ <path fill="#fff" stroke="none" d="m84 22 5-5 4 2-6 7Zm28 15 4-4 4 2-5 5Z"/>
+</g>
+<!-- 3: metal ingot -->
+<g stroke="#111923" stroke-width="2.5" stroke-linejoin="round">
+ <path fill="#34445b" d="m132 29 13-15h31l13 15-6 27h-45Z"/>
+ <path fill="url(#iron)" d="m132 29 13-15h31l13 15-13 9h-31Z"/>
+ <path fill="#eef4ff" d="M145 14h31l13 15h-57Z"/>
+ <path fill="#aab9d1" d="m145 38 31 0 13-9-6 27h-45l-6-27Z"/>
+ <path fill="#fff" stroke="none" d="M147 17h24l7 7h-37Z"/>
+ <path fill="#61738d" stroke="none" d="M143 43h31v5h-31Z"/>
+</g>
+<!-- 4: crushed blue plastic bottle -->
+<g stroke="#06254d" stroke-width="2.5" stroke-linejoin="round">
+ <path fill="#0756bd" d="M23 70h15v7h7v8H18v-8h5Z"/>
+ <path fill="#073b91" d="M24 69h13v5H24Z"/>
+ <path fill="url(#blue)" d="m18 84 8-4h14l7 9 2 23-8 9H18l-7-9 2-22Z"/>
+ <path fill="#b9f1ff" d="m20 87 7-3h4v28h-9l-5-7 2-15Z" stroke="none"/>
+ <path fill="#1684ed" d="m34 85 8 5 2 19-7 7h-4Z" stroke="none"/>
+ <path fill="#eaffff" d="M22 90h4v17h-4zM30 88h3v7h-3z" stroke="none"/>
+ <path fill="#0b65c9" d="m12 104 9 4 1 11-8-4Z"/>
+ <path fill="#58caff" d="m15 102 5 2 1 6-5-2Z" stroke="none"/>
+</g>
+<!-- 5: plastic pellets -->
+<g stroke="#06346c" stroke-width="2.2">
+ <g fill="url(#blue)">
+  <circle cx="78" cy="106" r="8"/><circle cx="91" cy="92" r="9"/><circle cx="108" cy="99" r="9"/><circle cx="123" cy="108" r="8"/>
+  <circle cx="87" cy="119" r="8"/><circle cx="105" cy="119" r="9"/><circle cx="121" cy="124" r="7"/><circle cx="70" cy="122" r="7"/>
+  <circle cx="99" cy="79" r="7"/><circle cx="115" cy="83" r="7"/>
+ </g>
+ <g fill="#e8ffff" stroke="none"><path d="M87 87h5v4h-5zM74 101h4v4h-4zM104 94h5v4h-5zM119 104h4v4h-4zM101 113h5v4h-5z"/></g>
+</g>
+<!-- 6: stack of paper sheets -->
+<g stroke="#665f55" stroke-width="2.3" stroke-linejoin="round">
+ <path fill="#b8ae9d" d="m135 91 8-8h39l9 8v29l-8 8h-39l-9-8Z"/>
+ <path fill="#e3dccd" d="m131 85 8-8h39l9 8v29l-8 8h-39l-9-8Z"/>
+ <path fill="url(#paper)" d="m134 79 8-8h38l8 8v29h-46l-8-7Z"/>
+ <path fill="#fffef6" d="m134 79 8-8h38l8 8Z"/>
+ <path fill="none" stroke="#c3b9a8" d="M142 83h34M142 89h34M142 95h34M142 101h27"/>
+</g>
+<!-- 7: shredded paper -->
+<g stroke="#70685c" stroke-width="2.3" stroke-linejoin="round" fill="url(#paper)">
+ <path d="m5 169 8-19 9 8 6-21 10 16 8-11 11 17 4 18-11 9H12Z"/>
+ <path fill="#fffef7" d="m7 176 9-18 8 10 9-20 8 16 8-9 11 17-9 13H14Z"/>
+ <path fill="#d4cbbb" d="m13 180 8-11 7 6 8-13 7 13 8-5 7 12-7 7H17Z"/>
+ <path fill="none" stroke="#bdb3a2" d="m17 170 6-8m12 3 4-7m8 18 5-7"/>
+</g>
+<!-- 8: pressed paper bale -->
+<g stroke="#655d52" stroke-width="2.4" stroke-linejoin="round">
+ <path fill="#bcb19e" d="m72 151 11-10h39l8 10v35l-10 9H81l-9-9Z"/>
+ <path fill="#e7dfd0" d="m72 151 11-10h39l8 10-10 8H82Z"/>
+ <path fill="url(#paper)" d="M72 151h48v35H72Z"/>
+ <path fill="#fffdf4" d="M83 141h39l8 10H72Z"/>
+ <path fill="none" stroke="#b8ad9b" d="M80 159h33M80 166h33M80 173h33M80 180h24"/>
+ <path fill="#a89d8b" d="M116 159h12v27l-10 9v-29Z"/>
+</g>
+<!-- 9: paper roll -->
+<g stroke="#665e52" stroke-width="2.4" stroke-linejoin="round">
+ <path fill="#c7bcaa" d="m138 151 10-10h31l9 9v31l-11 10h-39Z"/>
+ <path fill="url(#paper)" d="m138 151 10-10h31l9 9-10 9h-31Z"/>
+ <path fill="#fffdf4" d="m148 141h31l9 9h-50Z"/>
+ <path fill="#e5dccb" d="M138 151h39v30h-39Z"/>
+ <ellipse cx="148" cy="166" rx="10" ry="15" fill="#fffdf2"/>
+ <ellipse cx="148" cy="166" rx="4" ry="8" fill="#b9ad9b"/>
+ <path fill="none" stroke="#c3b9a7" d="M161 164h12M161 170h12"/>
+</g>
 </svg>
